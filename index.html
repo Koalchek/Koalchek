@@ -1,0 +1,348 @@
+\<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Koalchek</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <style>
+        body {
+            margin: 0;
+            background: #000 url('путь_к_фоновому_изображению.jpg') no-repeat center center/cover;
+            height: 100vh;
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 50px;
+            overflow: hidden;
+        }
+        
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: opacity 0.5s ease-in-out;
+            font-family: 'Pixelify Sans', monospace;
+            font-size: 32px;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .start-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 20px;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .star-top-left {
+            top: 20px;
+            left: 20px;
+        }
+
+        .star-top-right {
+            top: 20px;
+            right: 20px;
+        }
+
+        .gif-container {
+            position: fixed;
+            top: 0px;
+            right: 0px;
+            width: 710px;
+            height: 440px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            pointer-events: none;
+            user-select: none;
+        }
+        .gif-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .player-container {
+            width: 650px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            position: relative;
+        }
+
+        .player-container.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .album-art {
+            width: 60px;
+            height: 60px;
+            margin-right: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .player-content {
+            flex-grow: 1;
+        }
+        
+        .player-title {
+            font-size: 20px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .player-artist {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .current-time, .total-time {
+            font-size: 14px;
+            width: 40px;
+            text-align: center;
+        }
+        
+        .progress-bar-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #fff;
+            border-radius: 2px;
+            transition: width 0.1s linear;
+        }
+
+        .playback-buttons {
+            display: flex;
+            gap: 10px;
+            margin-left: 15px;
+        }
+
+        .playback-buttons button {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .playback-buttons svg {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.2s;
+        }
+
+        .playback-buttons button:hover svg {
+            transform: scale(1.1);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            gap: 10px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        
+        .social-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .social-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <div class="start-screen">
+        <div class="star star-top-left">*</div>
+        <div class="star star-top-right">*</div>
+        click
+    </div>
+
+    <div class="gif-container" style="display: none;">
+        <img src="Koalchek.gif" alt="Koalchek gif">
+    </div>
+
+    <div class="player-container">
+        <div class="album-art">
+            <img src="Платина - Бро.png" alt="Album Cover">
+        </div>
+        <div class="player-content">
+            <div class="player-title">Бро</div>
+            <div class="player-artist">Платина</div>
+            <div class="player-controls">
+                <div class="progress-bar-container">
+                    <div class="current-time">0:00</div>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill"></div>
+                    </div>
+                    <div class="total-time">0:00</div>
+                </div>
+                <div class="playback-buttons">
+                    <button class="skip-back-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+                    </button>
+                    <button class="play-pause-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    </button>
+                    <button class="skip-forward-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="social-icons">
+            <a href="https://www.twitch.tv/koalchekkryt" target="_blank" class="social-icon">
+                <img src="twitch.webp" alt="Twitch">
+            </a>
+            <a href="https://steamcommunity.com/profiles/76561199403025909/" target="_blank" class="social-icon">
+                <img src="steam.webp" alt="Steam">
+            </a>
+            <a href="https://t.me/koalchek" target="_blank" class="social-icon">
+                <img src="telegram.webp" alt="Telegram">
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.querySelector('.start-screen');
+        const playerContainer = document.querySelector('.player-container');
+        const gifContainer = document.querySelector('.gif-container');
+        const playPauseButton = document.querySelector('.play-pause-button');
+        const progressBar = document.querySelector('.progress-bar');
+        const progressBarFill = document.querySelector('.progress-bar-fill');
+        const currentTimeElement = document.querySelector('.current-time');
+        const totalTimeElement = document.querySelector('.total-time');
+        
+        let isPlaying = false;
+        let audio;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            audio = new Audio('Платина - Бро.mp3');
+            audio.volume = 0.5;
+
+            startScreen.addEventListener('click', () => {
+                startScreen.classList.add('hidden');
+                
+                setTimeout(() => {
+                    playerContainer.classList.add('active');
+                    gifContainer.style.display = 'block';
+                    
+                    audio.play();
+                    isPlaying = true;
+                    playPauseButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+                }, 500);
+            });
+
+            audio.addEventListener('loadedmetadata', () => {
+                const totalMinutes = Math.floor(audio.duration / 60);
+                const totalSeconds = Math.floor(audio.duration % 60);
+                totalTimeElement.textContent = `${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}`;
+            });
+            
+            playPauseButton.addEventListener('click', () => {
+                if (isPlaying) {
+                    audio.pause();
+                    playPauseButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+                } else {
+                    audio.play();
+                    playPauseButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+                }
+                isPlaying = !isPlaying;
+            });
+
+            audio.addEventListener('timeupdate', () => {
+                if (!audio.paused) {
+                    const progress = (audio.currentTime / audio.duration) * 100;
+                    progressBarFill.style.width = `${progress}%`;
+                    
+                    const currentMinutes = Math.floor(audio.currentTime / 60);
+                    const currentSeconds = Math.floor(audio.currentTime % 60);
+                    currentTimeElement.textContent = `${currentMinutes}:${currentSeconds.toString().padStart(2, '0')}`;
+                }
+            });
+
+            progressBar.addEventListener('click', (e) => {
+                const rect = progressBar.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const newTime = (clickX / rect.width) * audio.duration;
+                audio.currentTime = newTime;
+            });
+        });
+    </script>
+</body>
+</html>
